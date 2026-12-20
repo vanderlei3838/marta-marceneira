@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marta Marceneira</title>
+<meta name="description" content="Aplicativo da Marta Marceneira: orçamentos, pedidos, clientes, agenda, financeiro, materiais e calculadora de marcenaria.">
+<meta name="theme-color" content="#04122e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#020c22;--bg2:#04122e;--panel:#071c42;--panel2:#0a2760;--line:#1450b4;--neon:#19b6ff;--neon2:#57d7ff;--deep:#0057ff;--txt:#f2f8ff;--mut:#a9c8ef;--ok:#2ee6a8;--warn:#ffd166;--bad:#ff6b81}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -5%,rgba(0,110,255,.35),transparent 60%),radial-gradient(700px 500px at -10% 25%,rgba(0,170,255,.18),transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg) 55%);color:var(--txt);min-height:100vh;padding-bottom:34px}
+header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,rgba(4,18,46,.97),rgba(4,18,46,.9));backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 6px 24px rgba(0,60,180,.45)}
+.head{display:flex;align-items:center;gap:12px;padding:12px 14px 8px;max-width:980px;margin:0 auto}
+.head img{width:54px;height:54px;border-radius:14px;box-shadow:0 0 18px rgba(25,182,255,.75);border:1px solid var(--neon)}
+.head h1{font-size:21px;margin:0;letter-spacing:.3px;text-shadow:0 0 14px rgba(25,182,255,.8)}
+.head p{margin:2px 0 0;color:var(--mut);font-size:13px}
+nav.tabs{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 12px;max-width:980px;margin:0 auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:74px;padding:9px 8px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));color:var(--mut);font-size:12px;font-weight:700;cursor:pointer}
+.tab svg{width:24px;height:24px;stroke:var(--neon2)}
+.tab.ativa{color:#fff;background:linear-gradient(135deg,#0077ff,#00b7ff);border-color:var(--neon2);box-shadow:0 0 16px rgba(25,182,255,.75)}
+.tab.ativa svg{stroke:#fff}
+main{max-width:980px;margin:0 auto;padding:14px 12px 8px}
+section.pagina{display:none}
+section.pagina.ativa{display:block;animation:entra .18s ease}
+@keyframes entra{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){section.pagina.ativa{animation:none}}
+.card{position:relative;background:linear-gradient(180deg,rgba(13,46,110,.92),rgba(7,28,66,.96));border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 14px;box-shadow:0 10px 28px rgba(0,20,80,.5),inset 0 1px 0 rgba(120,210,255,.25)}
+.card:before,.card:after{content:"";position:absolute;width:22px;height:22px;border:3px solid var(--neon);opacity:.9;pointer-events:none}
+.card:before{top:-2px;left:-2px;border-right:0;border-bottom:0;border-radius:20px 0 0 0}
+.card:after{bottom:-2px;right:-2px;border-left:0;border-top:0;border-radius:0 0 20px 0}
+.card h2{margin:0 0 6px;font-size:19px;display:flex;align-items:center;gap:9px}
+.card h2 svg{width:26px;height:26px;stroke:var(--neon2);flex:0 0 auto}
+.card h3{margin:14px 0 8px;font-size:16px;color:var(--neon2)}
+.sub{color:var(--mut);font-size:14px;margin:0 0 12px;line-height:1.45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:560px){.grid3{grid-template-columns:1fr 1fr}}
+.stat{background:rgba(3,20,54,.75);border:1px solid var(--line);border-radius:16px;padding:13px}
+.stat b{display:block;font-size:20px;color:#fff;text-shadow:0 0 10px rgba(25,182,255,.7)}
+.stat span{color:var(--mut);font-size:12.5px;font-weight:700}
+button{font-family:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 16px;border-radius:16px;border:1px solid var(--neon2);background:linear-gradient(135deg,#0066ff,#00b7ff);color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(0,110,255,.5);text-decoration:none}
+.btn svg{width:22px;height:22px;stroke:#fff;flex:0 0 auto}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:linear-gradient(180deg,var(--panel2),var(--panel));color:var(--neon2);box-shadow:none}
+.btn.sec svg{stroke:var(--neon2)}
+.btn.perigo{background:linear-gradient(135deg,#8f1d3a,#c92a4b);border-color:#ff8fa3;box-shadow:none}
+.btn.pequeno{min-height:44px;padding:9px 12px;font-size:14px;border-radius:13px}
+.btn.bloco{width:100%}
+.atalhos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13.5px;font-weight:800;color:var(--neon2);margin:12px 0 5px}
+input,select,textarea{width:100%;min-height:52px;padding:12px;border-radius:14px;border:1px solid var(--line);background:#03153a;color:#fff;font-size:16px;font-family:inherit}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--neon);border-color:var(--neon)}
+.item{border:1px solid var(--line);background:rgba(3,20,54,.7);border-radius:16px;padding:13px;margin:10px 0}
+.item h4{margin:0 0 4px;font-size:16.5px}
+.item p{margin:3px 0;color:var(--mut);font-size:14px;line-height:1.45}
+.item .valor{color:#fff;font-weight:900;font-size:17px}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--neon);color:var(--neon2);font-size:12px;font-weight:800;margin:2px 4px 2px 0}
+.tag.ok{border-color:var(--ok);color:var(--ok)}
+.tag.warn{border-color:var(--warn);color:var(--warn)}
+.tag.bad{border-color:var(--bad);color:var(--bad)}
+.totalbox{background:linear-gradient(135deg,rgba(0,102,255,.35),rgba(0,183,255,.18));border:1px solid var(--neon);border-radius:16px;padding:14px;margin-top:14px}
+.totalbox .linha{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:15px;color:var(--mut)}
+.totalbox .linha b{color:#fff}
+.totalbox .grande{font-size:21px;color:#fff;font-weight:900;text-shadow:0 0 12px rgba(25,182,255,.8)}
+.vazio{color:var(--mut);text-align:center;padding:18px 8px;font-size:15px;line-height:1.5}
+.aviso{border:1px solid var(--warn);background:rgba(90,64,0,.35);color:#ffe9b0;border-radius:14px;padding:12px;font-size:14.5px;line-height:1.5;margin:10px 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(90px);background:linear-gradient(135deg,#0066ff,#00b7ff);color:#fff;font-weight:800;padding:14px 20px;border-radius:16px;box-shadow:0 12px 34px rgba(0,90,255,.65);z-index:60;transition:transform .25s ease;max-width:92vw;text-align:center}
+#toast.mostra{transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:8px 16px;line-height:1.5}
+.catalogo-img{height:110px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(300px 140px at 80% 0,rgba(0,170,255,.4),transparent),linear-gradient(135deg,#0a2f73,#041a44);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.catalogo-img svg{width:64px;height:64px;stroke:var(--neon2)}
+@media print{header,nav,.acoes,.btn,#toast,footer{display:none!important}body{background:#fff;color:#000}.card{border:1px solid #999;background:#fff;box-shadow:none}.card h2,.item p,.sub{color:#000}section.pagina{display:none!important}#pg-orcamentos{display:block!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/><path d="M9 13h7M9 17h7"/></symbol>
+<symbol id="i-saw" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="8.6" stroke-dasharray="3.4 2.6"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.4 3.4 0 0 1 0 5.9M18.5 15c1.7.8 2.7 2.4 2.7 5"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="15" r="1.4" fill="currentColor"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 6h8"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 19h.01M12 19h.01M15.5 19h.01"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-16.6 4.6L3 21l4.5-1.3A9 9 0 0 1 21 12z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-2-2.5-1-1 .8a6.4 6.4 0 0 1-2-2l.8-1-1-2.5z"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3.5 20.5 7 8 19.5H4.5V16z"/><path d="m14.5 6 3.5 3.5"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 13h10v8H7z"/></symbol>
+<symbol id="i-hammer" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5-3 3-5-5z"/><path d="M11 8 3.5 15.5a2.1 2.1 0 0 0 3 3L14 11"/><path d="M14 5c1-2 4-3 7-2-1 1-1.6 2.4-1.6 4"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="2"/><path d="M7 8v4M11 8v5M15 8v4M19 8v5"/></symbol>
+<symbol id="i-wardrobe" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M12 2.5v19M9.5 12h.01M14.5 12h.01"/></symbol>
+<symbol id="i-door" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="13" cy="12" r="1.2" fill="currentColor"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6.5 10 12 15.5 17.5 10"/><path d="M4 20h16"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11h10.6l2.2-8H6"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></symbol>
+</defs></svg>
+
+<header>
+  <div class="head">
+    <img src="assets/icon-192.png" alt="Ícone Marta Marceneira">
+    <div>
+      <h1 id="tituloApp">Marta Marceneira</h1>
+      <p id="subtituloApp">Móveis planejados • orçamentos e produção</p>
+    </div>
+  </div>
+  <nav class="tabs" id="abas" aria-label="Seções do aplicativo"></nav>
+</header>
+
+<main>
+<!-- INÍCIO -->
+<section class="pagina ativa" id="pg-inicio">
+  <div class="card">
+    <h2><svg><use href="#i-home"/></svg>Resumo</h2>
+    <p class="sub">Visão rápida da marcenaria. Tudo fica salvo neste aparelho e funciona sem internet depois de instalar.</p>
+    <div class="grid">
+      <div class="stat"><b id="stMes">R$ 0</b><span>Entradas do mês</span></div>
+      <div class="stat"><b id="stReceber">R$ 0</b><span>A receber de pedidos</span></div>
+      <div class="stat"><b id="stOrc">0</b><span>Orçamentos pendentes</span></div>
+      <div class="stat"><b id="stProd">0</b><span>Pedidos em produção</span></div>
+    </div>
+    <h3>Próximos compromissos</h3>
+    <div id="inicioAgenda"></div>
+    <h3>Atalhos</h3>
+    <div class="atalhos">
+      <button class="btn" onclick="irPara('orcamentos')"><svg><use href="#i-doc"/></svg>Novo orçamento</button>
+      <button class="btn" onclick="irPara('pedidos')"><svg><use href="#i-saw"/></svg>Produção</button>
+      <button class="btn sec" onclick="irPara('clientes')"><svg><use href="#i-users"/></svg>Clientes</button>
+      <button class="btn sec" onclick="irPara('calculadora')"><svg><use href="#i-calc"/></svg>Calculadora</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2><svg><use href="#i-download"/></svg>Instalar aplicativo</h2>
+    <p class="sub">Instale na tela inicial para abrir como aplicativo, com ícone próprio e uso sem internet. Também funciona pelo link, sem instalar.</p>
+    <button class="btn bloco" id="btnInstalar" onclick="instalarApp()"><svg><use href="#i-download"/></svg>Instalar aplicativo</button>
+    <p class="sub" id="instalarAjuda" style="margin-top:10px">Se o botão não abrir a instalação: toque nos três pontinhos do navegador e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.</p>
+  </div>
+</section>
+
+<!-- ORÇAMENTOS -->
+<section class="pagina" id="pg-orcamentos">
+  <div class="card">
+    <h2><svg><use href="#i-doc"/></svg>Orçamento</h2>
+    <p class="sub">Preencha as medidas e os valores. O cálculo por m², desconto, entrada e parcelas sai automático.</p>
+    <input type="hidden" id="oId">
+    <label>Cliente</label>
+    <input id="oCliente" placeholder="Nome do cliente" autocomplete="off">
+    <label>WhatsApp do cliente (com DDD)</label>
+    <input id="oWhats" placeholder="Ex.: 14 99999-9999" inputmode="tel" autocomplete="off">
+    <div class="grid">
+      <div><label>Ambiente</label>
+        <select id="oAmbiente">
+          <option>Cozinha</option><option>Quarto / guarda-roupa</option><option>Sala / painel</option>
+          <option>Banheiro</option><option>Escritório</option><option>Porta</option><option>Outro</option>
+        </select></div>
+      <div><label>Material</label>
+        <select id="oMaterial">
+          <option>MDF</option><option>MDP</option><option>Madeira maciça</option><option>Compensado</option><option>Outro</option>
+        </select></div>
+    </div>
+    <label>Cor / acabamento</label>
+    <input id="oCor" placeholder="Ex.: branco tx, carvalho, azul petróleo" autocomplete="off">
+    <div class="grid3">
+      <div><label>Largura (m)</label><input id="oLarg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="2,40"></div>
+      <div><label>Altura (m)</label><input id="oAlt" type="number" step="0.01" min="0" inputmode="decimal" placeholder="2,20"></div>
+      <div><label>Profund. (m)</label><input id="oProf" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,60"></div>
+    </div>
+    <div class="grid">
+      <div><label>Valor do m² (R$)</label><input id="oValorM2" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00"></div>
+      <div><label>Ferragens (R$)</label><input id="oFerragens" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00"></div>
+      <div><label>Itens extras (R$)</label><input id="oExtrasValor" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00"></div>
+      <div><label>Mão de obra (R$)</label><input id="oMaoObra" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00"></div>
+      <div><label>Desconto (%)</label><input id="oDesconto" type="number" step="0.1" min="0" max="100" inputmode="decimal" placeholder="0"></div>
+      <div><label>Entrada (R$)</label><input id="oEntrada" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00"></div>
+      <div><label>Parcelas do restante</label><input id="oParcelas" type="number" step="1" min="1" inputmode="numeric" value="1"></div>
+      <div><label>Validade (dias)</label><input id="oValidade" type="number" step="1" min="1" inputmode="numeric" value="15"></div>
+    </div>
+    <label>Descrição / itens extras / observações</label>
+    <textarea id="oObs" placeholder="Ex.: 4 portas, 3 gavetas com corrediças telescópicas, puxadores cava..."></textarea>
+    <label>Status</label>
+    <select id="oStatus">
+      <option value="rascunho">Rascunho</option><option value="enviado">Enviado</option>
+      <option value="aprovado">Aprovado</option><option value="recusado">Recusado</option>
+    </select>
+    <div class="totalbox" id="oResumo"></div>
+    <div class="acoes">
+      <button class="btn" onclick="salvarOrcamento()"><svg><use href="#i-check"/></svg>Salvar orçamento</button>
+      <button class="btn sec" onclick="limparOrcamento()"><svg><use href="#i-plus"/></svg>Novo</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2><svg><use href="#i-doc"/></svg>Orçamentos salvos</h2>
+    <div id="listaOrcamentos"></div>
+  </div>
+</section>
+
+<!-- PEDIDOS -->
+<section class="pagina" id="pg-pedidos">
+  <div class="card">
+    <h2><svg><use href="#i-saw"/></svg>Novo pedido</h2>
+    <p class="sub">Pedido também nasce de um orçamento aprovado, no botão “Virar pedido”.</p>
+    <input type="hidden" id="pId">
+    <label>Cliente</label><input id="pCliente" placeholder="Nome do cliente" autocomplete="off">
+    <label>Serviço / móvel</label><input id="pServico" placeholder="Ex.: cozinha planejada, guarda-roupa" autocomplete="off">
+    <div class="grid">
+      <div><label>Valor total (R$)</label><input id="pValor" type="number" step="0.01" min="0" inputmode="decimal"></div>
+      <div><label>Entrada paga (R$)</label><input id="pEntrada" type="number" step="0.01" min="0" inputmode="decimal"></div>
+      <div><label>Prazo de entrega</label><input id="pPrazo" type="date"></div>
+      <div><label>Status</label>
+        <select id="pStatus">
+          <option value="aguardando">Aguardando material</option><option value="corte">Corte</option>
+          <option value="montagem">Montagem</option><option value="acabamento">Acabamento</option>
+          <option value="pronto">Pronto</option><option value="entregue">Entregue / instalado</option>
+        </select></div>
+    </div>
+    <label>Observações</label><textarea id="pObs" placeholder="Medidas, cor, endereço de instalação..."></textarea>
+    <div class="acoes">
+      <button class="btn" onclick="salvarPedido()"><svg><use href="#i-check"/></svg>Salvar pedido</button>
+      <button class="btn sec" onclick="limparPedido()"><svg><use href="#i-plus"/></svg>Novo</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2><svg><use href="#i-hammer"/></svg>Produção</h2>
+    <div id="listaPedidos"></div>
+  </div>
+</section>
+
+<!-- CLIENTES -->
+<section class="pagina" id="pg-clientes">
+  <div class="card">
+    <h2><svg><use href="#i-users"/></svg>Cliente</h2>
+    <input type="hidden" id="cId">
+    <label>Nome</label><input id="cNome" placeholder="Nome completo" autocomplete="off">
+    <label>WhatsApp (com DDD)</label><input id="cWhats" placeholder="Ex.: 14 99999-9999" inputmode="tel" autocomplete="off">
+    <label>Endereço completo</label><textarea id="cEndereco" placeholder="Rua, número, bairro, cidade"></textarea>
+    <label>Observações</label><input id="cObs" placeholder="Ex.: prefere atendimento à tarde" autocomplete="off">
+    <div class="acoes">
+      <button class="btn" onclick="salvarCliente()"><svg><use href="#i-check"/></svg>Salvar cliente</button>
+      <button class="btn sec" onclick="limparCliente()"><svg><use href="#i-plus"/></svg>Novo</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2><svg><use href="#i-users"/></svg>Clientes cadastrados</h2>
+    <div id="listaClientes"></div>
+  </div>
+</section>
+
+<!-- AGENDA -->
+<section class="pagina" id="pg-agenda">
+  <div class="card">
+    <h2><svg><use href="#i-cal"/></svg>Compromisso</h2>
+    <p class="sub">Visita para medir, entrega e instalação.</p>
+    <input type="hidden" id="aId">
+    <label>Tipo</label>
+    <select id="aTipo"><option>Visita para medir</option><option>Entrega</option><option>Instalação</option><option>Outro</option></select>
+    <label>Cliente</label><input id="aCliente" placeholder="Nome do cliente" autocomplete="off">
+    <div class="grid">
+      <div><label>Data</label><input id="aData" type="date"></div>
+      <div><label>Hora</label><input id="aHora" type="time"></div>
+    </div>
+    <label>Endereço</label><input id="aEndereco" placeholder="Rua, número, bairro" autocomplete="off">
+    <label>Observações</label><input id="aObs" placeholder="Levar trena, amostras de cor..." autocomplete="off">
+    <div class="acoes">
+      <button class="btn" onclick="salvarAgenda()"><svg><use href="#i-check"/></svg>Salvar compromisso</button>
+      <button class="btn sec" onclick="limparAgenda()"><svg><use href="#i-plus"/></svg>Novo</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2><svg><use href="#i-cal"/></svg>Agenda</h2>
+    <div id="listaAgenda"></div>
+  </div>
+</section>
+
+<!-- FINANCEIRO -->
+<section class="pagina" id="pg-financeiro">
+  <div class="card">
+    <h2><svg><use href="#i-wallet"/></svg>Financeiro</h2>
+    <div class="grid">
+      <div class="stat"><b id="fEntradas">R$ 0</b><span>Entradas do mês</span></div>
+      <div class="stat"><b id="fDespesas">R$ 0</b><span>Despesas do mês</span></div>
+      <div class="stat"><b id="fSaldo">R$ 0</b><span>Saldo do mês</span></div>
+      <div class="stat"><b id="fReceber">R$ 0</b><span>A receber de pedidos</span></div>
+    </div>
+    <h3>Lançamento</h3>
+    <input type="hidden" id="fId">
+    <div class="grid">
+      <div><label>Tipo</label><select id="fTipo"><option value="entrada">Entrada</option><option value="despesa">Despesa</option></select></div>
+      <div><label>Categoria</label>
+        <select id="fCategoria"><option>Cliente / pedido</option><option>Material</option><option>Ferragem</option><option>Transporte</option><option>Ferramenta</option><option>Mão de obra</option><option>Outro</option></select></div>
+      <div><label>Valor (R$)</label><input id="fValor" type="number" step="0.01" min="0" inputmode="decimal"></div>
+      <div><label>Data</label><input id="fData" type="date"></div>
+    </div>
+    <label>Descrição</label><input id="fDescricao" placeholder="Ex.: entrada do guarda-roupa, chapa de MDF" autocomplete="off">
+    <div class="acoes">
+      <button class="btn" onclick="salvarFinanceiro()"><svg><use href="#i-check"/></svg>Salvar lançamento</button>
+      <button class="btn sec" onclick="limparFinanceiro()"><svg><use href="#i-plus"/></svg>Novo</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2><svg><use href="#i-wallet"/></svg>Lançamentos</h2>
+    <div id="listaFinanceiro"></div>
+  </div>
+</section>
+
+<!-- MATERIAIS -->
+<section class="pagina" id="pg-materiais">
+  <div class="card">
+    <h2><svg><use href="#i-layers"/></svg>Material / estoque</h2>
+    <input type="hidden" id="mId">
+    <label>Nome</label><input id="mNome" placeholder="Ex.: chapa MDF branco 18mm, dobradiça, fita de borda" autocomplete="off">
+    <div class="grid3">
+      <div><label>Quantidade</label><input id="mQtd" type="number" step="0.01" min="0" inputmode="decimal"></div>
+      <div><label>Unidade</label><input id="mUnidade" placeholder="chapa, par, rolo, caixa" autocomplete="off"></div>
+      <div><label>Mínimo</label><input id="mMinimo" type="number" step="0.01" min="0" inputmode="decimal"></div>
+    </div>
+    <div class="acoes">
+      <button class="btn" onclick="salvarMaterial()"><svg><use href="#i-check"/></svg>Salvar material</button>
+      <button class="btn sec" onclick="limparMaterial()"><svg><use href="#i-plus"/></svg>Novo</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2><svg><use href="#i-cart"/></svg>Lista de compras</h2>
+    <p class="sub">Itens no mínimo ou abaixo dele.</p>
+    <div id="listaCompras"></div>
+    <div class="acoes">
+      <button class="btn sec pequeno" onclick="copiarCompras()"><svg><use href="#i-doc"/></svg>Copiar lista</button>
+      <button class="btn pequeno" onclick="whatsCompras()"><svg><use href="#i-wa"/></svg>Enviar no meu WhatsApp</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2><svg><use href="#i-layers"/></svg>Estoque</h2>
+    <div id="listaMateriais"></div>
+  </div>
+</section>
+
+<!-- CATÁLOGO -->
+<section class="pagina" id="pg-catalogo">
+  <div class="card">
+    <h2><svg><use href="#i-grid"/></svg>Catálogo e serviços</h2>
+    <p class="sub">Vitrine da marcenaria. Descrição e preço são editáveis — preço em branco aparece como “sob orçamento”.</p>
+    <div id="listaCatalogo"></div>
+  </div>
+  <div class="card">
+    <h2><svg><use href="#i-edit"/></svg>Editar item do catálogo</h2>
+    <input type="hidden" id="kId">
+    <label>Nome do serviço</label><input id="kNome" placeholder="Ex.: cozinha planejada" autocomplete="off">
+    <label>Descrição</label><textarea id="kDescricao" placeholder="Descreva o serviço"></textarea>
+    <label>Preço (opcional, R$)</label><input id="kPreco" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Deixe em branco para sob orçamento">
+    <div class="acoes">
+      <button class="btn" onclick="salvarCatalogo()"><svg><use href="#i-check"/></svg>Salvar item</button>
+      <button class="btn sec" onclick="limparCatalogo()"><svg><use href="#i-plus"/></svg>Novo</button>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULADORA -->
+<section class="pagina" id="pg-calculadora">
+  <div class="card">
+    <h2><svg><use href="#i-calc"/></svg>Calculadora de marcenaria</h2>
+    <h3>Área e volume</h3>
+    <div class="grid3">
+      <div><label>Largura (m)</label><input id="calcLarg" type="number" step="0.01" min="0" inputmode="decimal"></div>
+      <div><label>Altura (m)</label><input id="calcAlt" type="number" step="0.01" min="0" inputmode="decimal"></div>
+      <div><label>Profund. (m)</label><input id="calcProf" type="number" step="0.01" min="0" inputmode="decimal"></div>
+    </div>
+    <div class="totalbox" id="calcResumo"></div>
+    <h3>Lista de corte — quantidade de chapas</h3>
+    <label>Peça</label><input id="corteNome" placeholder="Ex.: lateral, porta, prateleira" autocomplete="off">
+    <div class="grid3">
+      <div><label>Largura (cm)</label><input id="corteLarg" type="number" step="0.1" min="0" inputmode="decimal"></div>
+      <div><label>Altura (cm)</label><input id="corteAlt" type="number" step="0.1" min="0" inputmode="decimal"></div>
+      <div><label>Quantidade</label><input id="corteQtd" type="number" step="1" min="1" inputmode="numeric" value="1"></div>
+    </div>
+    <div class="acoes"><button class="btn" onclick="adicionarCorte()"><svg><use href="#i-plus"/></svg>Adicionar peça</button></div>
+    <div id="listaCorte"></div>
+    <div class="grid">
+      <div><label>Tamanho da chapa</label>
+        <select id="corteChapa">
+          <option value="2.75x1.85">2,75 × 1,85 m</option>
+          <option value="2.75x1.84">2,75 × 1,84 m</option>
+          <option value="2.44x1.22">2,44 × 1,22 m</option>
+          <option value="3.00x1.85">3,00 × 1,85 m</option>
+        </select></div>
+      <div><label>Sobra / perda estimada (%)</label><input id="corteSobra" type="number" step="1" min="0" inputmode="numeric" value="15"></div>
+    </div>
+    <div class="totalbox" id="corteResumo"></div>
+    <p class="sub" style="margin-top:10px">Estimativa por área total das peças. Confira o plano de corte antes de comprar.</p>
+  </div>
+</section>
+
+<!-- AJUSTES -->
+<section class="pagina" id="pg-ajustes">
+  <div class="card">
+    <h2><svg><use href="#i-gear"/></svg>Dados da marcenaria</h2>
+    <p class="sub">Cadastre aqui o WhatsApp e a chave Pix da Marta. Os botões de WhatsApp do aplicativo usam o número cadastrado.</p>
+    <label>Nome da marcenaria</label><input id="sNome" placeholder="Marta Marceneira" autocomplete="off">
+    <label>Responsável</label><input id="sResponsavel" placeholder="Marta" autocomplete="off">
+    <label>WhatsApp da Marta (com DDD)</label><input id="sWhats" placeholder="Ex.: 14 99999-9999" inputmode="tel" autocomplete="off">
+    <label>Cidade</label><input id="sCidade" placeholder="Cidade de atendimento" autocomplete="off">
+    <label>Instagram</label><input id="sInstagram" placeholder="@usuario" autocomplete="off">
+    <label>Chave Pix</label><input id="sPix" placeholder="Cadastre a chave Pix" autocomplete="off">
+    <div class="acoes"><button class="btn" onclick="salvarAjustes()"><svg><use href="#i-check"/></svg>Salvar dados</button></div>
+  </div>
+  <div class="card">
+    <h2><svg><use href="#i-download"/></svg>Backup e dados</h2>
+    <p class="sub">Os dados ficam salvos neste aparelho. Faça backup de vez em quando e guarde o arquivo.</p>
+    <div class="acoes">
+      <button class="btn sec" onclick="exportarBackup()"><svg><use href="#i-download"/></svg>Exportar backup</button>
+      <label class="btn sec" style="margin:0"><svg><use href="#i-plus"/></svg>Importar backup<input id="arquivoBackup" type="file" accept="application/json" style="display:none" onchange="importarBackup(this)"></label>
+    </div>
+    <h3>Exemplos e limpeza</h3>
+    <div class="acoes">
+      <button class="btn sec" onclick="apagarExemplos()"><svg><use href="#i-trash"/></svg>Apagar exemplos</button>
+      <button class="btn perigo" onclick="zerarDados()"><svg><use href="#i-trash"/></svg>Zerar todos os dados</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2><svg><use href="#i-download"/></svg>Instalar aplicativo</h2>
+    <p class="sub">Toque no botão para instalar na tela inicial. Se não abrir, use os três pontinhos do navegador: “Instalar aplicativo” ou “Adicionar à tela inicial”. Pelo link também funciona igual.</p>
+    <button class="btn bloco" onclick="instalarApp()"><svg><use href="#i-download"/></svg>Instalar aplicativo</button>
+  </div>
+</section>
+</main>
+
+<footer id="rodape">Marta Marceneira • móveis planejados<br>Dados salvos somente neste aparelho.</footer>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+var CHAVE='martaMarceneiraV1';
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function num(v){var n=parseFloat(String(v==null?'':v).replace(',','.'));return isNaN(n)?0:n}
+function moeda(v){return num(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dataBR(iso){if(!iso)return'';var p=String(iso).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso}
+function soDigitos(s){return String(s||'').replace(/\D/g,'')}
+function foneWhats(s){var d=soDigitos(s);if(!d)return'';if(d.length<=11)d='55'+d;return d}
+
+function padrao(){
+  return {
+    settings:{nome:'Marta Marceneira',responsavel:'Marta',whats:'',cidade:'',instagram:'',pix:''},
+    orcamentos:[{id:uid(),exemplo:true,cliente:'Cliente de exemplo',whats:'',ambiente:'Cozinha',material:'MDF',cor:'Branco',larg:2.4,alt:2.2,prof:0.6,valorM2:0,ferragens:0,extrasValor:0,maoObra:0,desconto:0,entrada:0,parcelas:1,validade:15,obs:'Exemplo removível: edite os valores ou apague em Ajustes.',status:'rascunho',criadoEm:hoje()}],
+    pedidos:[],clientes:[{id:uid(),exemplo:true,nome:'Cliente de exemplo',whats:'',endereco:'Endereço de exemplo — edite ou apague',obs:''}],
+    agenda:[],financeiro:[],
+    materiais:[{id:uid(),exemplo:true,nome:'Chapa de MDF 18mm (exemplo)',qtd:2,unidade:'chapas',minimo:2},
+               {id:uid(),exemplo:true,nome:'Dobradiças (exemplo)',qtd:10,unidade:'pares',minimo:10}],
+    catalogo:[
+      {id:uid(),nome:'Móveis planejados',descricao:'Projeto sob medida para aproveitar cada espaço da casa.',preco:'',icone:'i-wardrobe'},
+      {id:uid(),nome:'Cozinhas planejadas',descricao:'Armários, bancadas, gavetas e ferragens de qualidade.',preco:'',icone:'i-grid'},
+      {id:uid(),nome:'Guarda-roupas',descricao:'Portas de correr ou abrir, gavetas, maleiros e espelhos.',preco:'',icone:'i-wardrobe'},
+      {id:uid(),nome:'Painéis e salas',descricao:'Painel para TV, rack, prateleiras e detalhes em madeira.',preco:'',icone:'i-ruler'},
+      {id:uid(),nome:'Portas',descricao:'Portas sob medida, instalação e troca de fechaduras.',preco:'',icone:'i-door'},
+      {id:uid(),nome:'Reformas e consertos',descricao:'Troca de portas, gavetas, dobradiças, corrediças e ajustes.',preco:'',icone:'i-hammer'}
+    ],
+    corte:[]
+  };
+}
+var db=padrao();
+function carregar(){
+  try{
+    var bruto=(typeof localStorage!=='undefined')?localStorage.getItem(CHAVE):null;
+    if(bruto){var d=JSON.parse(bruto);if(d&&d.settings){db=Object.assign(padrao(),d);db.settings=Object.assign(padrao().settings,d.settings||{});}}
+  }catch(e){}
+}
+function salvar(){try{if(typeof localStorage!=='undefined')localStorage.setItem(CHAVE,JSON.stringify(db));}catch(e){}}
+function $(id){return document.getElementById(id)}
+function val(id){var e=$(id);return e?e.value:''}
+function setVal(id,v){var e=$(id);if(e)e.value=(v==null?'':v)}
+function toast(msg){var t=$('toast');if(!t)return;t.textContent=msg;t.classList.add('mostra');setTimeout(function(){t.classList.remove('mostra')},2600)}
+
+function calcOrcamento(o){
+  var area=num(o.larg)*num(o.alt);
+  var base=area*num(o.valorM2);
+  var subtotal=base+num(o.ferragens)+num(o.extrasValor)+num(o.maoObra);
+  var descontoValor=subtotal*Math.min(100,Math.max(0,num(o.desconto)))/100;
+  var total=Math.max(0,subtotal-descontoValor);
+  var entrada=Math.min(total,Math.max(0,num(o.entrada)));
+  var restante=Math.max(0,total-entrada);
+  var parcelas=Math.max(1,parseInt(o.parcelas,10)||1);
+  return {area:area,base:base,subtotal:subtotal,descontoValor:descontoValor,total:total,entrada:entrada,restante:restante,parcelas:parcelas,valorParcela:restante/parcelas};
+}
+function calcChapas(pecas,areaChapa,sobraPct){
+  var areaPecas=0;
+  (pecas||[]).forEach(function(p){areaPecas+=(num(p.larg)/100)*(num(p.alt)/100)*Math.max(1,parseInt(p.qtd,10)||1)});
+  var areaComSobra=areaPecas*(1+Math.max(0,num(sobraPct))/100);
+  var chapas=areaChapa>0&&areaComSobra>0?Math.ceil(areaComSobra/areaChapa):0;
+  return {areaPecas:areaPecas,areaComSobra:areaComSobra,chapas:chapas};
+}
+
+var ABAS=[['inicio','Início','i-home'],['orcamentos','Orçamentos','i-doc'],['pedidos','Pedidos','i-saw'],
+['clientes','Clientes','i-users'],['agenda','Agenda','i-cal'],['financeiro','Financeiro','i-wallet'],
+['materiais','Materiais','i-layers'],['catalogo','Catálogo','i-grid'],['calculadora','Calculadora','i-calc'],['ajustes','Ajustes','i-gear']];
+function irPara(nome){
+  ABAS.forEach(function(a){
+    var pg=$('pg-'+a[0]);if(pg)pg.classList.toggle('ativa',a[0]===nome);
+  });
+  var botoes=document.querySelectorAll('#abas .tab');
+  botoes.forEach(function(b){b.classList.toggle('ativa',b.getAttribute('data-aba')===nome)});
+  window.scrollTo({top:0,behavior:'smooth'});
+  renderTudo();
+}
+function montarAbas(){
+  $('abas').innerHTML=ABAS.map(function(a){
+    return '<button class="tab'+(a[0]==='inicio'?' ativa':'')+'" data-aba="'+a[0]+'" onclick="irPara(\''+a[0]+'\')"><svg aria-hidden="true"><use href="#'+a[2]+'"/></svg>'+a[1]+'</button>';
+  }).join('');
+}
+function aReceber(){return db.pedidos.filter(function(p){return p.status!=='entregue'}).reduce(function(s,p){return s+Math.max(0,num(p.valor)-num(p.entrada))},0)}
+function renderInicio(){
+  var mes=hoje().slice(0,7);
+  var entradas=db.financeiro.filter(function(f){return f.tipo==='entrada'&&String(f.data||'').slice(0,7)===mes}).reduce(function(s,f){return s+num(f.valor)},0);
+  $('stMes').textContent=moeda(entradas);
+  $('stReceber').textContent=moeda(aReceber());
+  $('stOrc').textContent=db.orcamentos.filter(function(o){return o.status==='rascunho'||o.status==='enviado'}).length;
+  $('stProd').textContent=db.pedidos.filter(function(p){return p.status!=='entregue'&&p.status!=='pronto'}).length;
+  var prox=db.agenda.filter(function(a){return a.data>=hoje()}).sort(function(a,b){return (a.data+a.hora).localeCompare(b.data+b.hora)}).slice(0,3);
+  $('inicioAgenda').innerHTML=prox.length?prox.map(function(a){
+    return '<div class="item"><h4>'+esc(a.tipo)+' — '+esc(a.cliente)+'</h4><p>'+dataBR(a.data)+(a.hora?' às '+esc(a.hora):'')+(a.endereco?' • '+esc(a.endereco):'')+'</p></div>';
+  }).join(''):'<p class="vazio">Nenhum compromisso próximo. Cadastre na Agenda.</p>';
+  var s=db.settings;
+  $('tituloApp').textContent=s.nome||'Marta Marceneira';
+  $('subtituloApp').textContent='Móveis planejados'+(s.cidade?' • '+s.cidade:'')+' • orçamentos e produção';
+  $('rodape').innerHTML=esc(s.nome||'Marta Marceneira')+(s.cidade?' • '+esc(s.cidade):'')+'<br>Dados salvos somente neste aparelho.';
+}
+
+
+/* ORÇAMENTOS */
+var STATUS_ORC={rascunho:['Rascunho',''],enviado:['Enviado','warn'],aprovado:['Aprovado','ok'],recusado:['Recusado','bad']};
+function lerOrcamentoForm(){
+  return {id:val('oId')||uid(),cliente:val('oCliente').trim(),whats:val('oWhats').trim(),ambiente:val('oAmbiente'),
+    material:val('oMaterial'),cor:val('oCor').trim(),larg:num(val('oLarg')),alt:num(val('oAlt')),prof:num(val('oProf')),
+    valorM2:num(val('oValorM2')),ferragens:num(val('oFerragens')),extrasValor:num(val('oExtrasValor')),
+    maoObra:num(val('oMaoObra')),desconto:num(val('oDesconto')),entrada:num(val('oEntrada')),
+    parcelas:Math.max(1,parseInt(val('oParcelas'),10)||1),validade:Math.max(1,parseInt(val('oValidade'),10)||15),
+    obs:val('oObs').trim(),status:val('oStatus'),criadoEm:hoje()};
+}
+function renderResumoOrcamento(){
+  var o=lerOrcamentoForm(),c=calcOrcamento(o);
+  $('oResumo').innerHTML=
+    '<div class="linha"><span>Área da frente</span><b>'+c.area.toFixed(2).replace('.',',')+' m²</b></div>'+
+    '<div class="linha"><span>Material ('+moeda(o.valorM2)+'/m²)</span><b>'+moeda(c.base)+'</b></div>'+
+    '<div class="linha"><span>Ferragens + extras + mão de obra</span><b>'+moeda(num(o.ferragens)+num(o.extrasValor)+num(o.maoObra))+'</b></div>'+
+    (c.descontoValor?'<div class="linha"><span>Desconto</span><b>- '+moeda(c.descontoValor)+'</b></div>':'')+
+    '<div class="linha"><span class="grande">Total</span><span class="grande">'+moeda(c.total)+'</span></div>'+
+    '<div class="linha"><span>Entrada</span><b>'+moeda(c.entrada)+'</b></div>'+
+    '<div class="linha"><span>Restante</span><b>'+moeda(c.restante)+(c.parcelas>1&&c.restante>0?' em '+c.parcelas+'x de '+moeda(c.valorParcela):'')+'</b></div>';
+}
+function salvarOrcamento(){
+  var o=lerOrcamentoForm();
+  if(!o.cliente){toast('Informe o nome do cliente.');return}
+  var i=db.orcamentos.findIndex(function(x){return x.id===o.id});
+  if(i>=0){o.criadoEm=db.orcamentos[i].criadoEm||o.criadoEm;db.orcamentos[i]=o}else db.orcamentos.unshift(o);
+  setVal('oId',o.id);salvar();renderTudo();toast('Orçamento salvo.');
+}
+function limparOrcamento(){
+  ['oId','oCliente','oWhats','oCor','oLarg','oAlt','oProf','oValorM2','oFerragens','oExtrasValor','oMaoObra','oDesconto','oEntrada','oObs'].forEach(function(id){setVal(id,'')});
+  setVal('oParcelas',1);setVal('oValidade',15);setVal('oStatus','rascunho');renderResumoOrcamento();
+}
+function editarOrcamento(id){
+  var o=db.orcamentos.find(function(x){return x.id===id});if(!o)return;
+  setVal('oId',o.id);setVal('oCliente',o.cliente);setVal('oWhats',o.whats);setVal('oAmbiente',o.ambiente);
+  setVal('oMaterial',o.material);setVal('oCor',o.cor);setVal('oLarg',o.larg||'');setVal('oAlt',o.alt||'');setVal('oProf',o.prof||'');
+  setVal('oValorM2',o.valorM2||'');setVal('oFerragens',o.ferragens||'');setVal('oExtrasValor',o.extrasValor||'');
+  setVal('oMaoObra',o.maoObra||'');setVal('oDesconto',o.desconto||'');setVal('oEntrada',o.entrada||'');
+  setVal('oParcelas',o.parcelas||1);setVal('oValidade',o.validade||15);setVal('oObs',o.obs);setVal('oStatus',o.status);
+  irPara('orcamentos');renderResumoOrcamento();
+}
+function excluirOrcamento(id){
+  if(!confirm('Excluir este orçamento?'))return;
+  db.orcamentos=db.orcamentos.filter(function(x){return x.id!==id});salvar();renderTudo();toast('Orçamento excluído.');
+}
+function textoOrcamento(o){
+  var c=calcOrcamento(o),s=db.settings;
+  var linhas=['*'+(s.nome||'Marta Marceneira')+'* — Orçamento','',
+    'Cliente: '+o.cliente,
+    'Ambiente: '+o.ambiente,
+    'Material: '+o.material+(o.cor?' — '+o.cor:''),
+    'Medidas: '+num(o.larg).toFixed(2).replace('.',',')+'m × '+num(o.alt).toFixed(2).replace('.',',')+'m'+(num(o.prof)?' × '+num(o.prof).toFixed(2).replace('.',',')+'m de profundidade':'')];
+  if(o.obs)linhas.push('Detalhes: '+o.obs);
+  linhas.push('','*Total: '+moeda(c.total)+'*');
+  if(c.entrada>0)linhas.push('Entrada: '+moeda(c.entrada));
+  if(c.restante>0)linhas.push('Restante: '+moeda(c.restante)+(c.parcelas>1?' em '+c.parcelas+'x de '+moeda(c.valorParcela):''));
+  if(s.pix)linhas.push('Pix: '+s.pix);
+  linhas.push('Validade do orçamento: '+o.validade+' dias.');
+  if(s.cidade)linhas.push('Atendimento em '+s.cidade+'.');
+  linhas.push('','Qualquer dúvida, é só chamar. Obrigada!');
+  return linhas.join('\n');
+}
+function whatsOrcamento(id){
+  var o=db.orcamentos.find(function(x){return x.id===id});if(!o)return;
+  var fone=foneWhats(o.whats);
+  if(!fone){toast('Cadastre o WhatsApp do cliente no orçamento para enviar.');return}
+  window.open('https://wa.me/'+fone+'?text='+encodeURIComponent(textoOrcamento(o)),'_blank');
+}
+function copiarOrcamento(id){
+  var o=db.orcamentos.find(function(x){return x.id===id});if(!o)return;
+  copiarTexto(textoOrcamento(o),'Resumo do orçamento copiado.');
+}
+function imprimirOrcamento(id){editarOrcamento(id);setTimeout(function(){window.print()},250)}
+function virarPedido(id){
+  var o=db.orcamentos.find(function(x){return x.id===id});if(!o)return;
+  var c=calcOrcamento(o);
+  db.pedidos.unshift({id:uid(),cliente:o.cliente,servico:o.ambiente+' — '+o.material+(o.cor?' '+o.cor:''),
+    valor:c.total,entrada:c.entrada,prazo:'',status:'aguardando',
+    obs:(o.obs?o.obs+' • ':'')+'Medidas '+num(o.larg).toFixed(2).replace('.',',')+'×'+num(o.alt).toFixed(2).replace('.',',')+'m'});
+  o.status='aprovado';salvar();renderTudo();irPara('pedidos');toast('Pedido criado a partir do orçamento.');
+}
+function renderOrcamentos(){
+  renderResumoOrcamento();
+  $('listaOrcamentos').innerHTML=db.orcamentos.length?db.orcamentos.map(function(o){
+    var c=calcOrcamento(o),st=STATUS_ORC[o.status]||STATUS_ORC.rascunho;
+    return '<div class="item"><h4>'+esc(o.cliente)+(o.exemplo?' <span class="tag warn">exemplo</span>':'')+'</h4>'+
+      '<span class="tag '+st[1]+'">'+st[0]+'</span><span class="tag">'+esc(o.ambiente)+'</span><span class="tag">'+esc(o.material)+'</span>'+
+      '<p>'+num(o.larg).toFixed(2).replace('.',',')+'m × '+num(o.alt).toFixed(2).replace('.',',')+'m'+(o.cor?' • '+esc(o.cor):'')+' • validade '+o.validade+' dias</p>'+
+      '<p class="valor">'+moeda(c.total)+'</p>'+
+      '<div class="acoes">'+
+      '<button class="btn pequeno" onclick="whatsOrcamento(\''+o.id+'\')"><svg><use href="#i-wa"/></svg>WhatsApp</button>'+
+      '<button class="btn sec pequeno" onclick="copiarOrcamento(\''+o.id+'\')"><svg><use href="#i-doc"/></svg>Copiar resumo</button>'+
+      '<button class="btn sec pequeno" onclick="imprimirOrcamento(\''+o.id+'\')"><svg><use href="#i-print"/></svg>Imprimir</button>'+
+      '<button class="btn sec pequeno" onclick="virarPedido(\''+o.id+'\')"><svg><use href="#i-saw"/></svg>Virar pedido</button>'+
+      '<button class="btn sec pequeno" onclick="editarOrcamento(\''+o.id+'\')"><svg><use href="#i-edit"/></svg>Editar</button>'+
+      '<button class="btn perigo pequeno" onclick="excluirOrcamento(\''+o.id+'\')"><svg><use href="#i-trash"/></svg>Excluir</button>'+
+      '</div></div>';
+  }).join(''):'<p class="vazio">Nenhum orçamento ainda. Preencha o formulário acima.</p>';
+}
+function copiarTexto(texto,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto).then(function(){toast(msg)},function(){toast('Não foi possível copiar.')});
+  }else{
+    var ta=document.createElement('textarea');ta.value=texto;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast(msg)}catch(e){toast('Não foi possível copiar.')}
+    document.body.removeChild(ta);
+  }
+}
+
+/* PEDIDOS */
+var STATUS_PED={aguardando:'Aguardando material',corte:'Corte',montagem:'Montagem',acabamento:'Acabamento',pronto:'Pronto',entregue:'Entregue / instalado'};
+var ORDEM_PED=['aguardando','corte','montagem','acabamento','pronto','entregue'];
+function salvarPedido(){
+  var p={id:val('pId')||uid(),cliente:val('pCliente').trim(),servico:val('pServico').trim(),
+    valor:num(val('pValor')),entrada:num(val('pEntrada')),prazo:val('pPrazo'),status:val('pStatus'),obs:val('pObs').trim()};
+  if(!p.cliente){toast('Informe o cliente do pedido.');return}
+  var i=db.pedidos.findIndex(function(x){return x.id===p.id});
+  if(i>=0)db.pedidos[i]=p;else db.pedidos.unshift(p);
+  setVal('pId',p.id);salvar();renderTudo();toast('Pedido salvo.');
+}
+function limparPedido(){['pId','pCliente','pServico','pValor','pEntrada','pPrazo','pObs'].forEach(function(id){setVal(id,'')});setVal('pStatus','aguardando')}
+function editarPedido(id){
+  var p=db.pedidos.find(function(x){return x.id===id});if(!p)return;
+  setVal('pId',p.id);setVal('pCliente',p.cliente);setVal('pServico',p.servico);setVal('pValor',p.valor||'');
+  setVal('pEntrada',p.entrada||'');setVal('pPrazo',p.prazo);setVal('pStatus',p.status);setVal('pObs',p.obs);irPara('pedidos');
+}
+function excluirPedido(id){if(!confirm('Excluir este pedido?'))return;db.pedidos=db.pedidos.filter(function(x){return x.id!==id});salvar();renderTudo();toast('Pedido excluído.')}
+function avancarPedido(id){
+  var p=db.pedidos.find(function(x){return x.id===id});if(!p)return;
+  var i=ORDEM_PED.indexOf(p.status);
+  if(i<ORDEM_PED.length-1){p.status=ORDEM_PED[i+1];salvar();renderTudo();toast('Pedido agora: '+STATUS_PED[p.status]+'.')}
+}
+function renderPedidos(){
+  $('listaPedidos').innerHTML=db.pedidos.length?db.pedidos.map(function(p){
+    var restante=Math.max(0,num(p.valor)-num(p.entrada));
+    var atrasado=p.prazo&&p.prazo<hoje()&&p.status!=='entregue';
+    return '<div class="item"><h4>'+esc(p.cliente)+'</h4>'+
+      '<span class="tag '+(p.status==='entregue'?'ok':p.status==='pronto'?'warn':'')+'">'+STATUS_PED[p.status]+'</span>'+
+      (atrasado?'<span class="tag bad">prazo vencido</span>':'')+
+      '<p>'+esc(p.servico||'Serviço de marcenaria')+(p.prazo?' • prazo '+dataBR(p.prazo):'')+'</p>'+
+      '<p>Total <b>'+moeda(p.valor)+'</b> • entrada paga '+moeda(p.entrada)+' • <span class="valor">restante '+moeda(restante)+'</span></p>'+
+      (p.obs?'<p>'+esc(p.obs)+'</p>':'')+
+      '<div class="acoes">'+
+      (p.status!=='entregue'?'<button class="btn pequeno" onclick="avancarPedido(\''+p.id+'\')"><svg><use href="#i-check"/></svg>Avançar etapa</button>':'')+
+      '<button class="btn sec pequeno" onclick="editarPedido(\''+p.id+'\')"><svg><use href="#i-edit"/></svg>Editar</button>'+
+      '<button class="btn perigo pequeno" onclick="excluirPedido(\''+p.id+'\')"><svg><use href="#i-trash"/></svg>Excluir</button>'+
+      '</div></div>';
+  }).join(''):'<p class="vazio">Nenhum pedido ainda. Aprove um orçamento e toque em “Virar pedido”, ou cadastre acima.</p>';
+}
+
+/* CLIENTES */
+function salvarCliente(){
+  var c={id:val('cId')||uid(),nome:val('cNome').trim(),whats:val('cWhats').trim(),endereco:val('cEndereco').trim(),obs:val('cObs').trim()};
+  if(!c.nome){toast('Informe o nome do cliente.');return}
+  var i=db.clientes.findIndex(function(x){return x.id===c.id});
+  if(i>=0)db.clientes[i]=c;else db.clientes.unshift(c);
+  setVal('cId',c.id);salvar();renderTudo();toast('Cliente salvo.');
+}
+function limparCliente(){['cId','cNome','cWhats','cEndereco','cObs'].forEach(function(id){setVal(id,'')})}
+function editarCliente(id){
+  var c=db.clientes.find(function(x){return x.id===id});if(!c)return;
+  setVal('cId',c.id);setVal('cNome',c.nome);setVal('cWhats',c.whats);setVal('cEndereco',c.endereco);setVal('cObs',c.obs);irPara('clientes');
+}
+function excluirCliente(id){if(!confirm('Excluir este cliente?'))return;db.clientes=db.clientes.filter(function(x){return x.id!==id});salvar();renderTudo();toast('Cliente excluído.')}
+function whatsCliente(id){
+  var c=db.clientes.find(function(x){return x.id===id});if(!c)return;
+  var fone=foneWhats(c.whats);
+  if(!fone){toast('Cadastre o WhatsApp deste cliente.');return}
+  window.open('https://wa.me/'+fone+'?text='+encodeURIComponent('Olá, '+c.nome+'! Aqui é a '+(db.settings.responsavel||'Marta')+', da '+(db.settings.nome||'Marta Marceneira')+'.'),'_blank');
+}
+function orcamentoParaCliente(id){
+  var c=db.clientes.find(function(x){return x.id===id});if(!c)return;
+  limparOrcamento();setVal('oCliente',c.nome);setVal('oWhats',c.whats);irPara('orcamentos');
+}
+function renderClientes(){
+  $('listaClientes').innerHTML=db.clientes.length?db.clientes.map(function(c){
+    var orcs=db.orcamentos.filter(function(o){return o.cliente.toLowerCase()===c.nome.toLowerCase()});
+    var peds=db.pedidos.filter(function(p){return p.cliente.toLowerCase()===c.nome.toLowerCase()});
+    var total=peds.reduce(function(s,p){return s+num(p.valor)},0);
+    return '<div class="item"><h4>'+esc(c.nome)+(c.exemplo?' <span class="tag warn">exemplo</span>':'')+'</h4>'+
+      (c.whats?'<p>WhatsApp: '+esc(c.whats)+'</p>':'')+
+      (c.endereco?'<p>'+esc(c.endereco)+'</p>':'')+
+      (c.obs?'<p>'+esc(c.obs)+'</p>':'')+
+      '<p>'+orcs.length+' orçamento(s) • '+peds.length+' pedido(s)'+(total?' • total em pedidos '+moeda(total):'')+'</p>'+
+      '<div class="acoes">'+
+      '<button class="btn pequeno" onclick="whatsCliente(\''+c.id+'\')"><svg><use href="#i-wa"/></svg>WhatsApp</button>'+
+      '<button class="btn sec pequeno" onclick="orcamentoParaCliente(\''+c.id+'\')"><svg><use href="#i-doc"/></svg>Orçamento</button>'+
+      '<button class="btn sec pequeno" onclick="editarCliente(\''+c.id+'\')"><svg><use href="#i-edit"/></svg>Editar</button>'+
+      '<button class="btn perigo pequeno" onclick="excluirCliente(\''+c.id+'\')"><svg><use href="#i-trash"/></svg>Excluir</button>'+
+      '</div></div>';
+  }).join(''):'<p class="vazio">Nenhum cliente cadastrado ainda.</p>';
+}
+
+/* AGENDA */
+function salvarAgenda(){
+  var a={id:val('aId')||uid(),tipo:val('aTipo'),cliente:val('aCliente').trim(),data:val('aData'),hora:val('aHora'),endereco:val('aEndereco').trim(),obs:val('aObs').trim()};
+  if(!a.cliente||!a.data){toast('Informe cliente e data.');return}
+  var i=db.agenda.findIndex(function(x){return x.id===a.id});
+  if(i>=0)db.agenda[i]=a;else db.agenda.push(a);
+  setVal('aId',a.id);salvar();renderTudo();toast('Compromisso salvo.');
+}
+function limparAgenda(){['aId','aCliente','aData','aHora','aEndereco','aObs'].forEach(function(id){setVal(id,'')})}
+function editarAgenda(id){
+  var a=db.agenda.find(function(x){return x.id===id});if(!a)return;
+  setVal('aId',a.id);setVal('aTipo',a.tipo);setVal('aCliente',a.cliente);setVal('aData',a.data);
+  setVal('aHora',a.hora);setVal('aEndereco',a.endereco);setVal('aObs',a.obs);irPara('agenda');
+}
+function excluirAgenda(id){if(!confirm('Excluir este compromisso?'))return;db.agenda=db.agenda.filter(function(x){return x.id!==id});salvar();renderTudo();toast('Compromisso excluído.')}
+function renderAgenda(){
+  var lista=db.agenda.slice().sort(function(a,b){return (a.data+a.hora).localeCompare(b.data+b.hora)});
+  $('listaAgenda').innerHTML=lista.length?lista.map(function(a){
+    var passado=a.data<hoje();
+    return '<div class="item"><h4>'+esc(a.tipo)+' — '+esc(a.cliente)+'</h4>'+
+      '<span class="tag '+(passado?'bad':a.data===hoje()?'warn':'')+'">'+(passado?'passou':a.data===hoje()?'hoje':dataBR(a.data))+'</span>'+
+      '<p>'+dataBR(a.data)+(a.hora?' às '+esc(a.hora):'')+(a.endereco?' • '+esc(a.endereco):'')+'</p>'+
+      (a.obs?'<p>'+esc(a.obs)+'</p>':'')+
+      '<div class="acoes"><button class="btn sec pequeno" onclick="editarAgenda(\''+a.id+'\')"><svg><use href="#i-edit"/></svg>Editar</button>'+
+      '<button class="btn perigo pequeno" onclick="excluirAgenda(\''+a.id+'\')"><svg><use href="#i-trash"/></svg>Excluir</button></div></div>';
+  }).join(''):'<p class="vazio">Nenhum compromisso na agenda.</p>';
+}
+
+/* FINANCEIRO */
+function salvarFinanceiro(){
+  var f={id:val('fId')||uid(),tipo:val('fTipo'),categoria:val('fCategoria'),valor:num(val('fValor')),data:val('fData')||hoje(),descricao:val('fDescricao').trim()};
+  if(f.valor<=0){toast('Informe o valor do lançamento.');return}
+  var i=db.financeiro.findIndex(function(x){return x.id===f.id});
+  if(i>=0)db.financeiro[i]=f;else db.financeiro.unshift(f);
+  setVal('fId',f.id);salvar();renderTudo();toast('Lançamento salvo.');
+}
+function limparFinanceiro(){['fId','fValor','fDescricao'].forEach(function(id){setVal(id,'')});setVal('fData',hoje())}
+function editarFinanceiro(id){
+  var f=db.financeiro.find(function(x){return x.id===id});if(!f)return;
+  setVal('fId',f.id);setVal('fTipo',f.tipo);setVal('fCategoria',f.categoria);setVal('fValor',f.valor);
+  setVal('fData',f.data);setVal('fDescricao',f.descricao);irPara('financeiro');
+}
+function excluirFinanceiro(id){if(!confirm('Excluir este lançamento?'))return;db.financeiro=db.financeiro.filter(function(x){return x.id!==id});salvar();renderTudo();toast('Lançamento excluído.')}
+function renderFinanceiro(){
+  var mes=hoje().slice(0,7);
+  var doMes=db.financeiro.filter(function(f){return String(f.data||'').slice(0,7)===mes});
+  var ent=doMes.filter(function(f){return f.tipo==='entrada'}).reduce(function(s,f){return s+num(f.valor)},0);
+  var des=doMes.filter(function(f){return f.tipo==='despesa'}).reduce(function(s,f){return s+num(f.valor)},0);
+  $('fEntradas').textContent=moeda(ent);$('fDespesas').textContent=moeda(des);
+  $('fSaldo').textContent=moeda(ent-des);$('fReceber').textContent=moeda(aReceber());
+  var lista=db.financeiro.slice().sort(function(a,b){return String(b.data).localeCompare(String(a.data))});
+  $('listaFinanceiro').innerHTML=lista.length?lista.map(function(f){
+    return '<div class="item"><h4>'+(f.tipo==='entrada'?'+ ':'− ')+moeda(f.valor)+'</h4>'+
+      '<span class="tag '+(f.tipo==='entrada'?'ok':'bad')+'">'+(f.tipo==='entrada'?'Entrada':'Despesa')+'</span><span class="tag">'+esc(f.categoria)+'</span>'+
+      '<p>'+dataBR(f.data)+(f.descricao?' • '+esc(f.descricao):'')+'</p>'+
+      '<div class="acoes"><button class="btn sec pequeno" onclick="editarFinanceiro(\''+f.id+'\')"><svg><use href="#i-edit"/></svg>Editar</button>'+
+      '<button class="btn perigo pequeno" onclick="excluirFinanceiro(\''+f.id+'\')"><svg><use href="#i-trash"/></svg>Excluir</button></div></div>';
+  }).join(''):'<p class="vazio">Nenhum lançamento ainda.</p>';
+}
+
+/* MATERIAIS */
+function salvarMaterial(){
+  var m={id:val('mId')||uid(),nome:val('mNome').trim(),qtd:num(val('mQtd')),unidade:val('mUnidade').trim()||'un',minimo:num(val('mMinimo'))};
+  if(!m.nome){toast('Informe o nome do material.');return}
+  var i=db.materiais.findIndex(function(x){return x.id===m.id});
+  if(i>=0)db.materiais[i]=m;else db.materiais.unshift(m);
+  setVal('mId',m.id);salvar();renderTudo();toast('Material salvo.');
+}
+function limparMaterial(){['mId','mNome','mQtd','mUnidade','mMinimo'].forEach(function(id){setVal(id,'')})}
+function editarMaterial(id){
+  var m=db.materiais.find(function(x){return x.id===id});if(!m)return;
+  setVal('mId',m.id);setVal('mNome',m.nome);setVal('mQtd',m.qtd);setVal('mUnidade',m.unidade);setVal('mMinimo',m.minimo);irPara('materiais');
+}
+function excluirMaterial(id){if(!confirm('Excluir este material?'))return;db.materiais=db.materiais.filter(function(x){return x.id!==id});salvar();renderTudo();toast('Material excluído.')}
+function itensCompra(){return db.materiais.filter(function(m){return num(m.qtd)<=num(m.minimo)})}
+function textoCompras(){
+  var itens=itensCompra();
+  if(!itens.length)return 'Lista de compras da marcenaria: nada para repor no momento.';
+  return '*Lista de compras — '+(db.settings.nome||'Marta Marceneira')+'*\n'+itens.map(function(m){
+    return '• '+m.nome+' — tenho '+m.qtd+' '+m.unidade+' (mínimo '+m.minimo+')';
+  }).join('\n');
+}
+function copiarCompras(){copiarTexto(textoCompras(),'Lista de compras copiada.')}
+function whatsCompras(){
+  var fone=foneWhats(db.settings.whats);
+  if(!fone){toast('Cadastre o WhatsApp da Marta em Ajustes primeiro.');irPara('ajustes');return}
+  window.open('https://wa.me/'+fone+'?text='+encodeURIComponent(textoCompras()),'_blank');
+}
+function renderMateriais(){
+  var compras=itensCompra();
+  $('listaCompras').innerHTML=compras.length?compras.map(function(m){
+    return '<div class="item"><h4>'+esc(m.nome)+'</h4><span class="tag warn">repor</span><p>Estoque '+m.qtd+' '+esc(m.unidade)+' • mínimo '+m.minimo+'</p></div>';
+  }).join(''):'<p class="vazio">Nada para repor. Estoque acima do mínimo.</p>';
+  $('listaMateriais').innerHTML=db.materiais.length?db.materiais.map(function(m){
+    var baixo=num(m.qtd)<=num(m.minimo);
+    return '<div class="item"><h4>'+esc(m.nome)+(m.exemplo?' <span class="tag warn">exemplo</span>':'')+'</h4>'+
+      (baixo?'<span class="tag warn">estoque baixo</span>':'<span class="tag ok">ok</span>')+
+      '<p>'+m.qtd+' '+esc(m.unidade)+' em estoque • mínimo '+m.minimo+'</p>'+
+      '<div class="acoes"><button class="btn sec pequeno" onclick="editarMaterial(\''+m.id+'\')"><svg><use href="#i-edit"/></svg>Editar</button>'+
+      '<button class="btn perigo pequeno" onclick="excluirMaterial(\''+m.id+'\')"><svg><use href="#i-trash"/></svg>Excluir</button></div></div>';
+  }).join(''):'<p class="vazio">Nenhum material cadastrado.</p>';
+}
+
+/* CATÁLOGO */
+function salvarCatalogo(){
+  var k={id:val('kId')||uid(),nome:val('kNome').trim(),descricao:val('kDescricao').trim(),
+    preco:val('kPreco')===''? '':num(val('kPreco')),icone:'i-wardrobe'};
+  if(!k.nome){toast('Informe o nome do serviço.');return}
+  var i=db.catalogo.findIndex(function(x){return x.id===k.id});
+  if(i>=0){k.icone=db.catalogo[i].icone||k.icone;db.catalogo[i]=k}else db.catalogo.push(k);
+  setVal('kId',k.id);salvar();renderTudo();toast('Item do catálogo salvo.');
+}
+function limparCatalogo(){['kId','kNome','kDescricao','kPreco'].forEach(function(id){setVal(id,'')})}
+function editarCatalogo(id){
+  var k=db.catalogo.find(function(x){return x.id===id});if(!k)return;
+  setVal('kId',k.id);setVal('kNome',k.nome);setVal('kDescricao',k.descricao);setVal('kPreco',k.preco===''?'':k.preco);irPara('catalogo');
+}
+function excluirCatalogo(id){if(!confirm('Excluir este item do catálogo?'))return;db.catalogo=db.catalogo.filter(function(x){return x.id!==id});salvar();renderTudo();toast('Item excluído.')}
+function pedirOrcamentoCatalogo(id){
+  var k=db.catalogo.find(function(x){return x.id===id});if(!k)return;
+  var fone=foneWhats(db.settings.whats);
+  if(!fone){toast('Cadastre o WhatsApp da Marta em Ajustes para receber pedidos.');irPara('ajustes');return}
+  var texto='Olá, '+(db.settings.responsavel||'Marta')+'! Quero um orçamento de: '+k.nome+'.';
+  window.open('https://wa.me/'+fone+'?text='+encodeURIComponent(texto),'_blank');
+}
+function renderCatalogo(){
+  $('listaCatalogo').innerHTML=db.catalogo.length?db.catalogo.map(function(k){
+    return '<div class="item"><div class="catalogo-img"><svg aria-hidden="true"><use href="#'+(k.icone||'i-wardrobe')+'"/></svg></div>'+
+      '<h4>'+esc(k.nome)+'</h4><p>'+esc(k.descricao)+'</p>'+
+      '<p class="valor">'+(k.preco===''||k.preco==null?'Sob orçamento':'a partir de '+moeda(k.preco))+'</p>'+
+      '<div class="acoes"><button class="btn pequeno" onclick="pedirOrcamentoCatalogo(\''+k.id+'\')"><svg><use href="#i-wa"/></svg>Pedir orçamento</button>'+
+      '<button class="btn sec pequeno" onclick="editarCatalogo(\''+k.id+'\')"><svg><use href="#i-edit"/></svg>Editar</button>'+
+      '<button class="btn perigo pequeno" onclick="excluirCatalogo(\''+k.id+'\')"><svg><use href="#i-trash"/></svg>Excluir</button></div></div>';
+  }).join(''):'<p class="vazio">Catálogo vazio. Cadastre um serviço abaixo.</p>';
+}
+
+/* CALCULADORA */
+function renderCalculadora(){
+  var larg=num(val('calcLarg')),alt=num(val('calcAlt')),prof=num(val('calcProf'));
+  $('calcResumo').innerHTML=
+    '<div class="linha"><span>Área da frente</span><b>'+(larg*alt).toFixed(2).replace('.',',')+' m²</b></div>'+
+    '<div class="linha"><span>Volume</span><b>'+(larg*alt*prof).toFixed(3).replace('.',',')+' m³</b></div>'+
+    '<div class="linha"><span>Perímetro da frente</span><b>'+(2*(larg+alt)).toFixed(2).replace('.',',')+' m</b></div>';
+  $('listaCorte').innerHTML=db.corte.length?db.corte.map(function(p){
+    return '<div class="item"><h4>'+esc(p.nome)+'</h4><p>'+p.larg+' × '+p.alt+' cm • '+p.qtd+' peça(s)</p>'+
+      '<div class="acoes"><button class="btn perigo pequeno" onclick="removerCorte(\''+p.id+'\')"><svg><use href="#i-trash"/></svg>Remover</button></div></div>';
+  }).join(''):'<p class="vazio">Nenhuma peça na lista de corte.</p>';
+  var partes=val('corteChapa').split('x'),areaChapa=num(partes[0])*num(partes[1]);
+  var r=calcChapas(db.corte,areaChapa,num(val('corteSobra')));
+  $('corteResumo').innerHTML=
+    '<div class="linha"><span>Área das peças</span><b>'+r.areaPecas.toFixed(2).replace('.',',')+' m²</b></div>'+
+    '<div class="linha"><span>Com sobra estimada</span><b>'+r.areaComSobra.toFixed(2).replace('.',',')+' m²</b></div>'+
+    '<div class="linha"><span class="grande">Chapas necessárias</span><span class="grande">'+r.chapas+'</span></div>';
+}
+function adicionarCorte(){
+  var p={id:uid(),nome:val('corteNome').trim()||'Peça',larg:num(val('corteLarg')),alt:num(val('corteAlt')),qtd:Math.max(1,parseInt(val('corteQtd'),10)||1)};
+  if(p.larg<=0||p.alt<=0){toast('Informe largura e altura da peça em cm.');return}
+  db.corte.push(p);salvar();
+  setVal('corteNome','');setVal('corteLarg','');setVal('corteAlt','');setVal('corteQtd',1);
+  renderCalculadora();toast('Peça adicionada à lista de corte.');
+}
+function removerCorte(id){db.corte=db.corte.filter(function(x){return x.id!==id});salvar();renderCalculadora()}
+
+/* AJUSTES */
+function renderAjustes(){
+  var s=db.settings;
+  setVal('sNome',s.nome);setVal('sResponsavel',s.responsavel);setVal('sWhats',s.whats);
+  setVal('sCidade',s.cidade);setVal('sInstagram',s.instagram);setVal('sPix',s.pix);
+}
+function salvarAjustes(){
+  db.settings={nome:val('sNome').trim()||'Marta Marceneira',responsavel:val('sResponsavel').trim()||'Marta',
+    whats:val('sWhats').trim(),cidade:val('sCidade').trim(),instagram:val('sInstagram').trim(),pix:val('sPix').trim()};
+  salvar();renderTudo();toast('Dados da marcenaria salvos.');
+}
+function exportarBackup(){
+  var blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='marta-marceneira-backup-'+hoje()+'.json';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a)},400);
+  toast('Backup exportado.');
+}
+function importarBackup(input){
+  var arquivo=input.files&&input.files[0];if(!arquivo)return;
+  var leitor=new FileReader();
+  leitor.onload=function(){
+    try{
+      var d=JSON.parse(leitor.result);
+      if(!d||!d.settings)throw new Error('formato');
+      if(!confirm('Importar backup e substituir os dados atuais deste aparelho?'))return;
+      db=Object.assign(padrao(),d);db.settings=Object.assign(padrao().settings,d.settings||{});
+      salvar();renderTudo();renderAjustes();toast('Backup importado.');
+    }catch(e){toast('Arquivo de backup inválido.')}
+    input.value='';
+  };
+  leitor.readAsText(arquivo);
+}
+function apagarExemplos(){
+  if(!confirm('Apagar os itens de exemplo?'))return;
+  ['orcamentos','pedidos','clientes','agenda','financeiro','materiais'].forEach(function(k){
+    db[k]=db[k].filter(function(x){return !x.exemplo});
+  });
+  salvar();renderTudo();toast('Exemplos apagados.');
+}
+function zerarDados(){
+  if(!confirm('Zerar TODOS os dados do aplicativo neste aparelho?'))return;
+  if(!confirm('Tem certeza? Orçamentos, pedidos, clientes e financeiro serão apagados.'))return;
+  var ajustes=db.settings;db=padrao();db.settings=ajustes;
+  db.orcamentos=[];db.clientes=[];db.materiais=[];
+  salvar();renderTudo();renderAjustes();toast('Dados zerados.');
+}
+
+/* INSTALAÇÃO */
+var promptInstalar=null;
+if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();promptInstalar=e})}
+function instalarApp(){
+  if(promptInstalar){
+    promptInstalar.prompt();
+    promptInstalar.userChoice.then(function(){promptInstalar=null});
+  }else{
+    toast('Use os três pontinhos do navegador: Instalar aplicativo.');
+    var ajuda=$('instalarAjuda');if(ajuda)ajuda.scrollIntoView({behavior:'smooth'});
+  }
+}
+
+function renderTudo(){
+  renderInicio();renderOrcamentos();renderPedidos();renderClientes();
+  renderAgenda();renderFinanceiro();renderMateriais();renderCatalogo();renderCalculadora();
+}
+function init(){
+  carregar();montarAbas();renderAjustes();setVal('fData',hoje());renderTudo();
+  ['oLarg','oAlt','oProf','oValorM2','oFerragens','oExtrasValor','oMaoObra','oDesconto','oEntrada','oParcelas'].forEach(function(id){
+    $(id).addEventListener('input',renderResumoOrcamento);
+  });
+  ['calcLarg','calcAlt','calcProf','corteSobra'].forEach(function(id){$(id).addEventListener('input',renderCalculadora)});
+  $('corteChapa').addEventListener('change',renderCalculadora);
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+}
+if(typeof document!=='undefined'&&document.getElementById){
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={calcOrcamento:calcOrcamento,calcChapas:calcChapas,padrao:padrao,foneWhats:foneWhats}}
+</script>
+</body>
+</html>
